@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="القرآن الكريم - تطبيق ويب لقراءة القرآن الكريم">
+    <meta name="theme-color" content="#0d1117">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="القرآن الكريم">
+    <title>القرآن الكريم</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body data-theme="dark">
+
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-inner">
+            <span class="loading-crescent">☽</span>
+            <div class="loading-title">القرآن الكريم</div>
+            <div class="loading-bar-wrap">
+                <div class="loading-bar-fill" id="loadingBar"></div>
+            </div>
+            <div class="loading-status" id="loadingStatus">جاري التحميل...</div>
+        </div>
+    </div>
+
+    <!-- App -->
+    <div id="app" class="app-container" style="display:none">
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-logo">
+                <span class="logo-crescent">☽</span>
+                <span class="logo-text">القرآن الكريم</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-page="home">
+                    <span class="nav-icon">🏠</span><span>الرئيسية</span>
+                </a>
+                <a href="#" class="nav-item" data-page="surahs">
+                    <span class="nav-icon">📖</span><span>السور</span>
+                </a>
+                <a href="#" class="nav-item" data-page="search">
+                    <span class="nav-icon">🔍</span><span>البحث</span>
+                </a>
+                <a href="#" class="nav-item" data-page="bookmarks">
+                    <span class="nav-icon">🔖</span><span>المفضلة</span>
+                </a>
+                <a href="#" class="nav-item" data-page="settings">
+                    <span class="nav-icon">⚙️</span><span>الإعدادات</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="themeToggleBtn" class="theme-toggle-btn">
+                    <span id="themeIcon">☀️</span>
+                    <span id="themeLabel">الوضع النهاري</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Sidebar Overlay -->
+        <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+        <!-- Main Content -->
+        <div class="main-wrapper">
+
+            <!-- Header -->
+            <header class="app-header">
+                <button id="menuToggle" class="menu-toggle" aria-label="القائمة">
+                    <span></span><span></span><span></span>
+                </button>
+                <h1 class="header-title">القرآن الكريم</h1>
+                <div class="header-right">
+                    <span id="onlineStatus" class="online-dot online" title="متصل"></span>
+                </div>
+            </header>
+
+            <!-- Pages -->
+            <main class="app-main">
+
+                <!-- ═══ HOME PAGE ═══ -->
+                <section id="homePage" class="page active">
+                    <div class="hero-banner">
+                        <div class="hero-particles"></div>
+                        <div class="hero-content">
+                            <div class="hero-bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+                            <p class="hero-sub">اقرأ كتاب الله بخشوع وتدبر</p>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-label">✨ آية اليوم</div>
+                        <div class="daily-verse-card" id="dailyVerseCard">
+                            <div class="dv-loading"><div class="loader-spinner small"></div>جاري التحميل...</div>
+                        </div>
+                    </div>
+
+                    <div class="section" id="continueSection" style="display:none">
+                        <div class="section-label">📌 متابعة القراءة</div>
+                        <div class="continue-card" id="continueCard"></div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-label">📊 إحصائياتك</div>
+                        <div class="stats-row">
+                            <div class="stat-box">
+                                <div class="stat-num" id="statStreak">0</div>
+                                <div class="stat-lbl">🔥 أيام متواصلة</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-num" id="statSessions">0</div>
+                                <div class="stat-lbl">📅 جلسات القراءة</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-num" id="statBookmarks">0</div>
+                                <div class="stat-lbl">🔖 المحفوظات</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-label">⚡ وصول سريع</div>
+                        <div class="quick-surahs" id="quickSurahs"></div>
+                    </div>
+                </section>
+
+                <!-- ═══ SURAHS PAGE ═══ -->
+                <section id="surahsPage" class="page">
+                    <div class="page-header-bar">
+                        <h2>السور الكريمة</h2>
+                        <input type="search" id="surahSearch" class="search-box" placeholder="ابحث عن سورة..." autocomplete="off">
+                    </div>
+                    <div class="filter-tabs">
+                        <button class="filter-tab active" data-filter="all">الكل (١١٤)</button>
+                        <button class="filter-tab" data-filter="Meccan">مكية</button>
+                        <button class="filter-tab" data-filter="Medinan">مدنية</button>
+                    </div>
+                    <div id="surahsList" class="surahs-grid"></div>
+                </section>
+
+                <!-- ═══ READING PAGE ═══ -->
+                <!-- FIX: removed style="display:none" — pages are hidden via CSS .page / .page.active -->
+                <section id="readingPage" class="page">
+
+                    <!-- Reading Header -->
+                    <div class="reading-header">
+                        <button id="backBtn" class="back-btn">← رجوع</button>
+                        <div class="reading-title-wrap">
+                            <span id="readingSurahName" class="reading-surah-name">اختر سورة</span>
+                            <span id="readingAyahCount" class="reading-ayah-count"></span>
+                        </div>
+                        <div class="reading-actions">
+                            <button id="bookmarkSurahBtn" class="icon-btn" title="حفظ السورة">🔖</button>
+                            <button id="readingSettingsBtn" class="icon-btn" title="إعدادات القراءة">⚙️</button>
+                        </div>
+                    </div>
+
+                    <!-- Reading Settings Panel -->
+                    <div id="readingSettingsPanel" class="reading-settings-panel" style="display:none">
+                        <div class="rs-row">
+                            <label>حجم الخط</label>
+                            <div class="rs-buttons">
+                                <button class="rs-btn" data-size="1.2">ص</button>
+                                <button class="rs-btn active" data-size="1.6">م</button>
+                                <button class="rs-btn" data-size="2.0">ك</button>
+                                <button class="rs-btn" data-size="2.5">ك+</button>
+                            </div>
+                        </div>
+                        <div class="rs-row">
+                            <label>الترجمة</label>
+                            <div class="rs-buttons">
+                                <button class="rs-btn active" data-trans="none">بدون</button>
+                                <button class="rs-btn" data-trans="en">إنجليزي</button>
+                            </div>
+                        </div>
+                        <div class="rs-row">
+                            <label>التشكيل</label>
+                            <div class="rs-buttons">
+                                <button class="rs-btn active" data-tashkeel="on">مشكّل</button>
+                                <button class="rs-btn" data-tashkeel="off">بدون</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Audio Strip -->
+                    <div class="audio-strip" id="audioStrip" style="display:none">
+                        <div class="audio-info">
+                            <div class="audio-reciter-name" id="audioReciterName">القارئ</div>
+                            <div class="audio-ayah-info" id="audioAyahInfo"></div>
+                        </div>
+                        <div class="audio-controls">
+                            <button class="audio-btn" id="audioPrevBtn" title="الآية السابقة">⏮</button>
+                            <button class="audio-btn play-btn" id="audioPlayBtn" title="تشغيل / إيقاف">▶</button>
+                            <button class="audio-btn" id="audioNextBtn" title="الآية التالية">⏭</button>
+                        </div>
+                        <div class="audio-progress-wrap">
+                            <div class="audio-progress-bar" id="audioProgressBar">
+                                <div class="audio-progress-fill" id="audioProgressFill"></div>
+                            </div>
+                            <span class="audio-time" id="audioTime">0:00</span>
+                        </div>
+                        <button class="audio-btn" id="audioCloseBtn" title="إغلاق المشغل">✕</button>
+                    </div>
+
+                    <!-- Surah Navigation -->
+                    <div class="surah-nav">
+                        <button id="prevSurahBtn" class="surah-nav-btn" disabled>← السابقة</button>
+                        <button id="playAudioBtn" class="play-audio-btn">🔊 استمع</button>
+                        <button id="nextSurahBtn" class="surah-nav-btn" disabled>التالية →</button>
+                    </div>
+
+                    <!-- Ayahs Container -->
+                    <div id="ayahsContainer" class="ayahs-container">
+                        <div class="reading-loader">
+                            <div class="loader-spinner"></div>
+                            <p>اختر سورة للبدء</p>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Surah Navigation -->
+                    <div class="surah-nav bottom-nav">
+                        <button id="prevSurahBtn2" class="surah-nav-btn" disabled>← السورة السابقة</button>
+                        <button id="nextSurahBtn2" class="surah-nav-btn" disabled>السورة التالية →</button>
+                    </div>
+
+                </section>
+
+                <!-- ═══ SEARCH PAGE ═══ -->
+                <section id="searchPage" class="page">
+                    <div class="page-header-bar">
+                        <h2>البحث في القرآن</h2>
+                    </div>
+                    <div class="search-wrap">
+                        <input type="search" id="mainSearchInput" class="search-box large" placeholder="ابحث بالكلمة أو الآية..." autocomplete="off">
+                        <button id="searchBtn" class="search-submit-btn">بحث 🔍</button>
+                    </div>
+                    <div id="searchResults" class="search-results">
+                        <div class="search-placeholder">
+                            <div class="search-placeholder-icon">🔍</div>
+                            <p>ابحث في آيات القرآن الكريم</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ═══ BOOKMARKS PAGE ═══ -->
+                <section id="bookmarksPage" class="page">
+                    <div class="page-header-bar">
+                        <h2>المحفوظات</h2>
+                        <button id="clearBookmarksBtn" class="clear-btn">مسح الكل</button>
+                    </div>
+                    <div id="bookmarksList" class="bookmarks-list">
+                        <div class="empty-state">
+                            <div class="empty-icon">🔖</div>
+                            <p>لا توجد محفوظات بعد</p>
+                            <small>اضغط على أي آية أثناء القراءة لإضافتها</small>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ═══ SETTINGS PAGE ═══ -->
+                <section id="settingsPage" class="page">
+                    <div class="page-header-bar"><h2>الإعدادات</h2></div>
+                    <div class="settings-list">
+
+                        <div class="setting-group-title">المظهر</div>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <div class="setting-name">الوضع الداكن</div>
+                                <div class="setting-desc">تغيير مظهر التطبيق</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="darkModeSwitch" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="setting-group-title">التلاوة</div>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <div class="setting-name">القارئ الافتراضي</div>
+                                <div class="setting-desc">اختر صوت القراءة</div>
+                            </div>
+                            <select id="reciterSelect" class="setting-select">
+                                <option value="1">عبد الباسط - مرتّل</option>
+                                <option value="2">عبد الباسط - مجوّد</option>
+                                <option value="3">محمود خليل الحصري</option>
+                                <option value="4">محمد صديق المنشاوي</option>
+                                <option value="5">سعد الغامدي</option>
+                                <option value="6">ماهر المعيقلي</option>
+                                <option value="7">مشاري راشد العفاسي</option>
+                            </select>
+                        </div>
+
+                        <div class="setting-group-title">البيانات</div>
+                        <div class="setting-row clickable" id="exportDataBtn">
+                            <div class="setting-info">
+                                <div class="setting-name">تصدير البيانات</div>
+                                <div class="setting-desc">تصدير المحفوظات والإحصائيات</div>
+                            </div>
+                            <span>📤</span>
+                        </div>
+                        <div class="setting-row clickable danger" id="clearDataBtn">
+                            <div class="setting-info">
+                                <div class="setting-name">مسح كل البيانات</div>
+                                <div class="setting-desc">حذف جميع البيانات المحفوظة محلياً</div>
+                            </div>
+                            <span>🗑️</span>
+                        </div>
+
+                        <div class="setting-group-title">عن التطبيق</div>
+                        <div class="app-info-card">
+                            <div class="app-info-logo">☽</div>
+                            <div class="app-info-name">القرآن الكريم</div>
+                            <div class="app-info-ver">الإصدار 3.0.0</div>
+                            <div class="app-info-desc">مدعوم بـ alquran.cloud API — قراءة وتلاوة وبحث</div>
+                        </div>
+
+                    </div>
+                </section>
+
+            </main>
+
+            <!-- Bottom Nav Bar -->
+            <nav class="bottom-nav-bar">
+                <a class="bnb-item active" data-page="home">
+                    <span class="bnb-icon">🏠</span>
+                    <span class="bnb-label">الرئيسية</span>
+                </a>
+                <a class="bnb-item" data-page="surahs">
+                    <span class="bnb-icon">📖</span>
+                    <span class="bnb-label">السور</span>
+                </a>
+                <a class="bnb-item" data-page="search">
+                    <span class="bnb-icon">🔍</span>
+                    <span class="bnb-label">بحث</span>
+                </a>
+                <a class="bnb-item" data-page="bookmarks">
+                    <span class="bnb-icon">🔖</span>
+                    <span class="bnb-label">محفوظات</span>
+                </a>
+                <a class="bnb-item" data-page="settings">
+                    <span class="bnb-icon">⚙️</span>
+                    <span class="bnb-label">إعدادات</span>
+                </a>
+            </nav>
+
+        </div><!-- /main-wrapper -->
+
+        <!-- Toast Notification -->
+        <div id="toast" class="toast"></div>
+
+        <!-- Ayah Context Menu -->
+        <div id="ayahMenu" class="ayah-menu" style="display:none">
+            <button class="ayah-menu-btn" id="menuPlay">🔊 استمع للآية</button>
+            <button class="ayah-menu-btn" id="menuBookmark">🔖 حفظ الآية</button>
+            <button class="ayah-menu-btn" id="menuShare">📤 مشاركة</button>
+            <button class="ayah-menu-btn" id="menuCopy">📋 نسخ</button>
+            <button class="ayah-menu-btn" id="menuClose">✕ إغلاق</button>
+        </div>
+
+    </div><!-- /app -->
+
+    <script src="js/app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js')
+                .catch(e => console.log('SW:', e));
+        }
+    </script>
+</body>
+</html>
